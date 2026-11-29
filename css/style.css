@@ -337,3 +337,19 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); }
 .wave-insight{margin:18px 0 10px!important;padding-left:14px;border-left:2px solid var(--ink);font-family:var(--serif);font-size:21px;line-height:1.35;color:var(--ink)}
 .wave-method{font-size:13px;line-height:1.5;color:var(--ink-2);margin:0}
 @media(max-width:560px){.wave-controls{gap:12px}.wave-age-control{flex-basis:100%}.wave-metrics{gap:7px}.wave-metric span{font-size:11px}}
+
+/* Keep both sound profiles in the same field of view. */
+#vis-soundmix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+#vis-soundmix:has(> .wave-track:only-child){grid-template-columns:minmax(0,1fr)}
+#vis-soundmix .wave-track{min-width:0;padding:6px 0 16px}
+#vis-soundmix .wave-track-head{display:block}
+#vis-soundmix .wave-track h3{font-size:clamp(23px,2.5vw,30px)}
+#vis-soundmix .wave-sample{display:block;margin-top:5px}
+#vis-soundmix .wave-track>svg{margin:8px 0 3px}
+#vis-soundmix .wave-metrics{gap:8px}
+#vis-soundmix .wave-metric{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#vis-soundmix .wave-metric strong{font-size:clamp(19px,2vw,25px)}
+.listening-room .wave-controls{margin:12px 0;padding:10px 0}
+.listening-room .wave-room-head h3{margin-bottom:5px}
+@media(min-width:761px){#vis-soundmix .wave-track + .wave-track{border-left:1px solid var(--rule);padding-left:24px}}
+@media(max-width:760px){#vis-soundmix{grid-template-columns:minmax(0,1fr);gap:12px}.listening-room .wave-controls{position:sticky;top:48px;z-index:3;background:var(--page);box-shadow:0 4px 5px -5px var(--axis)}}
