@@ -1,150 +1,89 @@
-/* Interactive stacked stream showing how children's classified vocalization mix varies with age */
+/* Listening room: synthetic waveform silhouettes, NOT measured audio.
+   Horizontal extent is proportional to mean recording-level sound-class share.
+   A shared decorative envelope has no acoustic or statistical meaning. */
 class SoundMixVis {
-  constructor(parentId, sliderId, ageLabelId, playId, readoutId, data) {
-    this.parent = document.getElementById(parentId);
-    this.slider = document.getElementById(sliderId);
-    this.ageLabel = document.getElementById(ageLabelId);
-    this.playButton = document.getElementById(playId);
-    this.readout = document.getElementById(readoutId);
-    this.categories = [
-      { key: "linguistic", label: "Linguistic", color: css("--sound-linguistic") },
-      { key: "vegetative", label: "Vegetative (VFX)", color: css("--sound-vegetative") },
-      { key: "crying", label: "Crying", color: css("--sound-crying") }
+  constructor(parentId,sliderId,ageLabelId,playId,readoutId,data){
+    this.parent=document.getElementById(parentId);
+    this.slider=document.getElementById(sliderId);
+    this.ageLabel=document.getElementById(ageLabelId);
+    this.playButton=document.getElementById(playId);
+    this.readout=document.getElementById(readoutId);
+    this.mode=document.getElementById("soundprint-mode");
+    this.bands=["0–11 mo","12–23 mo","24–35 mo","36–48 mo"];
+    this.categories=[
+      {field:"prop_linguistic",label:"Linguistic",color:"#8DE2CE",dash:""},
+      {field:"prop_cry",label:"Crying",color:"#E9B7F3",dash:"5 3"},
+      {field:"prop_vegetative",label:"Vegetative",color:"#E8D18E",dash:"1 4"}
     ];
-    this.data = this.summarize(data);
-    this.age = +this.slider.value;
-    this.playTimer = null;
-    this.init();
+    this.data=data.filter(d=>this.categories.every(c=>Number.isFinite(d[c.field])&&d[c.field]>=0&&d[c.field]<=1)&&this.categories.reduce((s,c)=>s+d[c.field],0)>0);
+    this.index=+this.slider.value;this.timer=null;
+    this.host=d3.select(this.parent);
+    this.slider.addEventListener("input",()=>{this.stop();this.setAge(+this.slider.value);});
+    this.mode.addEventListener("change",()=>{this.stop();this.render();});
+    this.playButton.addEventListener("click",()=>this.timer?this.stop():this.play());
+    this.setAge(this.index);
   }
-
-  summarize(data) {
-    return d3.range(2, 49).map(age => {
-      let radius = 2;
-      let rows = data.filter(d => Math.abs(d.age_mo - age) <= radius);
-      while (rows.length < 8 && radius < 6) {
-        rows = data.filter(d => Math.abs(d.age_mo - age) <= ++radius);
-      }
-      if (!rows.length) return null;
-
-      const mix = {
-        age,
-        n: rows.length,
-        linguistic: d3.mean(rows, d => d.prop_linguistic),
-        vegetative: d3.mean(rows, d => d.prop_vegetative),
-        crying: d3.mean(rows, d => d.prop_cry)
-      };
-      const total = this.categories.reduce((sum, category) => sum + mix[category.key], 0);
-      this.categories.forEach(category => { mix[category.key] /= total; });
-      return mix;
-    }).filter(Boolean);
+  aggregate(rows){
+    if(!rows.length)return null;
+    return {n:rows.length,children:new Set(rows.map(d=>d.child_id)).size,
+      shares:this.categories.map(c=>d3.mean(rows,d=>d[c.field]/this.categories.reduce((s,k)=>s+d[k.field],0)))};
   }
-
-  init() {
-    this.svg = d3.select(this.parent).append("svg");
-    this.g = this.svg.append("g");
-    this.gridG = this.g.append("g").attr("class", "grid");
-    this.xAxisG = this.g.append("g").attr("class", "axis");
-    this.yAxisG = this.g.append("g").attr("class", "axis");
-    this.areaG = this.g.append("g");
-    this.cursorG = this.g.append("g");
-    this.cursor = this.cursorG.append("line").attr("class", "soundmix-cursor");
-    this.dots = this.cursorG.selectAll("circle").data(this.categories).join("circle")
-      .attr("class", "soundmix-dot").attr("r", 5).attr("fill", d => d.color);
-    this.xLabel = this.g.append("text").attr("class", "axis-label").attr("text-anchor", "middle")
-      .text("Child's age (months)");
-    this.yLabel = this.g.append("text").attr("class", "axis-label").attr("text-anchor", "middle")
-      .attr("transform", "rotate(-90)").text("Share of vocalizations");
-    this.overlay = this.g.append("rect").attr("fill", "transparent").style("cursor", "crosshair");
-    this.slider.addEventListener("input", () => {
-      this.stop();
-      this.setAge(+this.slider.value);
-    });
-    this.playButton.addEventListener("click", () => this.playTimer ? this.stop() : this.play());
+  setAge(i){
+    this.index=Math.max(0,Math.min(3,i));this.slider.value=this.index;
+    const label=this.bands[this.index].replace(" mo"," months");
+    this.ageLabel.textContent=label;this.slider.setAttribute("aria-valuetext",label);
+    document.querySelectorAll("[data-wave-age]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.waveAge===this.index)));
     this.render();
-    this.setAge(this.age, false);
-    onResize(() => {
-      this.render();
-      this.setAge(this.age, false);
+  }
+  render(){
+    const rows=this.data.filter(d=>d.age_band===this.bands[this.index]);
+    const groups=this.mode.value==="all"?[{title:"All recordings",sub:"Across this age group",rows}]:[
+      {title:"Less adult talk",sub:"Lowest fifth",rows:rows.filter(d=>d.talk_quintile===1)},
+      {title:"More adult talk",sub:"Highest fifth",rows:rows.filter(d=>d.talk_quintile===5)}];
+    groups.forEach(g=>g.mix=this.aggregate(g.rows));
+    const panels=this.host.selectAll("article.wave-track").data(groups,d=>d.title).join("article").attr("class","wave-track");
+    panels.each((group,i,nodes)=>{
+      const panel=d3.select(nodes[i]);panel.selectAll("*").remove();
+      const head=panel.append("div").attr("class","wave-track-head");
+      const title=head.append("div");title.append("span").attr("class","wave-eyebrow").text("CHANNEL "+String(i+1).padStart(2,"0")+" / "+group.sub);
+      title.append("h3").text(group.title);
+      if(!group.mix){panel.append("p").text("No valid recordings.");return;}
+      const m=group.mix;
+      head.append("span").attr("class","wave-sample").text(m.n+" recordings · "+m.children+" children");
+      const svg=panel.append("svg").attr("viewBox","0 0 900 160").attr("role","img")
+        .attr("aria-label",group.title+": "+this.categories.map((c,k)=>c.label+" "+d3.format(".1%")(m.shares[k])).join(", "));
+      const x=d3.scaleLinear().domain([0,1]).range([14,886]), mid=70;
+      svg.selectAll("line.wave-gridline").data(d3.range(0,1.01,.25)).join("line").attr("x1",x).attr("x2",x).attr("y1",8).attr("y2",132).attr("stroke","#40514F").attr("stroke-dasharray","2 5");
+      svg.append("line").attr("x1",14).attr("x2",886).attr("y1",mid).attr("y2",mid).attr("stroke","#718581");
+      // Same fixed, deterministic amplitude profile for every group.
+      // Only category boundaries vary with measured shares.
+      const amp=t=>4+52*(.18+.82*Math.pow(Math.abs(Math.sin(t*19.4+0.7)),.85))*(.35+.65*Math.abs(Math.sin(t*83.1+1.1)))*(.62+.38*Math.abs(Math.cos(t*211.7)));
+      const envelope=t=>Math.min(1,t*22,(1-t)*22);
+      let start=0;
+      this.categories.forEach((cat,k)=>{
+        const end=k===2?1:start+m.shares[k];
+        // Include exact endpoints; shared waveform shape never represents loudness.
+        const ts=d3.range(Math.max(2,Math.ceil((end-start)*700)+1));
+        const values=ts.map(j=>start+(end-start)*j/(ts.length-1));
+        const area=d3.area().x(x).y0(t=>mid-amp(t)*envelope(t)).y1(t=>mid+amp(t)*envelope(t)).curve(d3.curveLinear);
+        svg.append("path").datum(values).attr("d",area).attr("fill",cat.color).attr("fill-opacity",.72);
+        const line=d3.line().x(x).y(t=>mid-amp(t)*envelope(t));
+        svg.append("path").datum(values).attr("d",line).attr("fill","none").attr("stroke",cat.color).attr("stroke-width",1.6).attr("stroke-dasharray",cat.dash);
+        if(k>0)svg.append("line").attr("x1",x(start)).attr("x2",x(start)).attr("y1",6).attr("y2",132).attr("stroke","#F3F3EA").attr("stroke-width",1.5);
+        start=end;
+      });
+      svg.selectAll("text.wave-tick").data([0,.25,.5,.75,1]).join("text").attr("x",x).attr("y",151).attr("text-anchor",d=>d===0?"start":d===1?"end":"middle").attr("fill","#C5D2CF").attr("font-size",12).text(d3.format(".0%"));
+      const metrics=panel.append("div").attr("class","wave-metrics");
+      this.categories.forEach((cat,k)=>{
+        const item=metrics.append("div").attr("class","wave-metric").style("--wave-color",cat.color);
+        item.append("span").text(cat.label);item.append("strong").text(d3.format(".1%")(m.shares[k]));
+      });
     });
+    if(groups.length===2&&groups.every(g=>g.mix)){
+      const delta=(groups[1].mix.shares[0]-groups[0].mix.shares[0])*100;
+      this.readout.textContent=(delta>=0?"+":"−")+Math.abs(delta).toFixed(1)+" percentage points in linguistic share in the higher-adult-talk group. This comparison is descriptive, not causal.";
+    }else this.readout.textContent="Average composition across recordings at the selected age.";
   }
-
-  render() {
-    const W = this.parent.clientWidth;
-    if (!W || !this.data.length) return;
-    const H = Math.max(270, Math.min(360, W * 0.38));
-    const m = { top: 12, right: 12, bottom: 42, left: 52 };
-    const w = W - m.left - m.right, h = H - m.top - m.bottom;
-    this.svg.attr("width", W).attr("height", H);
-    this.g.attr("transform", `translate(${m.left},${m.top})`);
-    this.x = d3.scaleLinear().domain(d3.extent(this.data, d => d.age)).range([0, w]);
-    this.y = d3.scaleLinear().domain([0, 1]).range([h, 0]);
-
-    this.gridG.call(d3.axisLeft(this.y).tickValues([0, 0.25, 0.5, 0.75, 1]).tickSize(-w).tickFormat(""));
-    this.xAxisG.attr("transform", `translate(0,${h})`)
-      .call(d3.axisBottom(this.x).tickValues([2, 6, 12, 18, 24, 30, 36, 42, 48]).tickFormat(d => `${d}`));
-    this.yAxisG.call(d3.axisLeft(this.y).tickValues([0, 0.25, 0.5, 0.75, 1]).tickFormat(d3.format(".0%")));
-    this.xLabel.attr("x", w / 2).attr("y", h + 36);
-    this.yLabel.attr("x", -h / 2).attr("y", -40);
-
-    const stacked = d3.stack().keys(this.categories.map(d => d.key))(this.data);
-    const area = d3.area().curve(d3.curveMonotoneX)
-      .x(d => this.x(d.data.age)).y0(d => this.y(d[0])).y1(d => this.y(d[1]));
-    this.areaG.selectAll("path").data(stacked, d => d.key).join("path")
-      .attr("d", area).attr("fill", d => this.categories.find(c => c.key === d.key).color)
-      .attr("fill-opacity", 0.8);
-
-    this.overlay.attr("width", w).attr("height", h)
-      .on("mousemove", event => {
-        const [mx] = d3.pointer(event, this.overlay.node());
-        const age = this.x.invert(mx);
-        const row = this.nearest(age);
-        this.setAge(row.age);
-        Tooltip.show(tipRows(`${row.age} months`, this.categories.map(c => [
-          c.label, d3.format(".0%")(row[c.key])
-        ]), `${row.n} recordings in the moving window`), event);
-      })
-      .on("mouseleave", () => Tooltip.hide());
-  }
-
-  nearest(age) {
-    return this.data[d3.bisector(d => d.age).center(this.data, age)];
-  }
-
-  setAge(age, updateSlider = true) {
-    const row = this.nearest(age);
-    if (!row) return;
-    this.age = row.age;
-    if (updateSlider) this.slider.value = row.age;
-    this.slider.setAttribute("aria-valuetext", `${row.age} months`);
-    this.ageLabel.textContent = `${row.age} ${row.age === 1 ? "month" : "months"}`;
-
-    let cumulative = 0;
-    const positions = this.categories.map(category => {
-      const mid = cumulative + row[category.key] / 2;
-      cumulative += row[category.key];
-      return { ...category, y: this.y(mid) };
-    });
-    this.cursor.attr("x1", this.x(row.age)).attr("x2", this.x(row.age))
-      .attr("y1", this.y(1)).attr("y2", this.y(0));
-    this.dots.data(positions).attr("cx", this.x(row.age)).attr("cy", d => d.y);
-    this.readout.innerHTML = positions.map(category =>
-      `<div class="soundmix-value" style="--sound-color:${category.color}">` +
-      `<span>${category.label}</span><b>${d3.format(".0%")(row[category.key])}</b></div>`
-    ).join("");
-  }
-
-  play() {
-    if (this.age >= 48) this.setAge(2);
-    this.playButton.textContent = "Pause age journey";
-    this.playTimer = setInterval(() => {
-      if (this.age >= 48) return this.stop();
-      this.setAge(this.age + 1);
-    }, 260);
-  }
-
-  stop() {
-    clearInterval(this.playTimer);
-    this.playTimer = null;
-    this.playButton.textContent = "Play age journey";
-  }
+  play(){if(this.index===3)this.setAge(0);this.playButton.textContent="Pause journey";this.timer=setInterval(()=>{if(this.index===3){this.stop();return;}this.setAge(this.index+1);},2200);}
+  stop(){clearInterval(this.timer);this.timer=null;this.playButton.textContent="Play journey";}
 }
