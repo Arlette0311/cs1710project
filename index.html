@@ -152,30 +152,27 @@
 <section id="soundmix">
   <div class="wrap">
     <div class="narrow">
-      <p class="chapter">A closer listen · The sound mix</p>
-      <h2>A child's vocal world is more than speech</h2>
-      <p>Recordings classify children's vocalizations as linguistic, vegetative (VFX), or crying sounds. Scrub through age to see how the average mix shifts. These are sound-class estimates—not word counts or audio clips.</p>
+      <p class="chapter">A closer listen · The soundprint</p>
+      <h2>More talk, but what kind of sounds?</h2>
+      <p>We have seen that children produce speech-like sounds as they grow. Listen more closely to the data: how does the mix of children's classified sounds differ between recordings with less and more adult talk, among children of similar ages?</p>
     </div>
     <div class="viz-card wide soundmix-card">
-      <p class="viz-title">The changing mix: each stream is a share of classified child vocalizations</p>
-      <p class="viz-sub">Five-month moving average across recordings. The three shares add to 100% at every age.</p>
-      <div class="legend soundmix-legend">
-        <span><i style="background:var(--sound-linguistic)"></i>Linguistic</span>
-        <span><i style="background:var(--sound-vegetative)"></i>Vegetative (VFX)</span>
-        <span><i style="background:var(--sound-crying)"></i>Crying</span>
-      </div>
+      <p class="viz-title">Soundprints · 100 marks, three kinds of sound</p>
+      <p class="viz-sub">Each mark represents approximately one percentage point of the mean recording-level sound composition. Shape and colour identify the sound class. The curved lines are illustrative, not actual audio waveforms or event sequences.</p>
       <div class="controls soundmix-controls">
-        <label for="soundmix-age">Child's age</label>
-        <input id="soundmix-age" type="range" min="2" max="48" step="1" value="2" aria-label="Child's age in months">
-        <output id="soundmix-age-label" for="soundmix-age" aria-live="polite">2 months</output>
+        <label for="soundmix-age">Age group</label>
+        <input id="soundmix-age" type="range" min="0" max="3" step="1" value="0" aria-label="Child age group">
+        <output id="soundmix-age-label" for="soundmix-age">0–11 months</output>
         <button class="btn" id="soundmix-play" type="button">Play age journey</button>
+        <label for="soundprint-mode">Compare</label>
+        <select id="soundprint-mode"><option value="compare">Lowest vs highest adult-talk fifth</option><option value="all">All recordings</option></select>
       </div>
-      <div id="vis-soundmix"></div>
-      <div class="soundmix-readout" id="soundmix-readout" aria-live="polite"></div>
-      <p class="note">Each estimate averages recordings within two months of the selected age. Sparse ages are smoothed over a wider span where needed; proportions are normalized to sum to 100%.</p>
+      <div id="vis-soundmix" class="soundprint-grid"></div>
+      <p id="soundmix-readout" class="soundprint-readout" aria-live="polite"></p>
+      <p class="note">Linguistic includes babbling and speech-like vocalizations, not just words. Vegetative (VFX) is the recording classifier's non-speech category. Shares are normalized per recording and averaged equally across valid recordings; repeated recordings of a child may contribute more than once. Adult-talk fifths are defined within each age band. Marks are rounded to whole percentages; labels show unrounded estimates to one decimal place. The oldest group has fewer observations.</p>
     </div>
   </div>
-  <div class="wrap"><a class="next-link" href="#talk">Next: what goes with the spread? ↓</a></div>
+  <div class="wrap"><a class="next-link" href="#talk">Next: how much do children say? ↓</a></div>
 </section>
 
 <!-- ============ 2. TALK & SPEECH ============ -->
