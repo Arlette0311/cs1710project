@@ -305,3 +305,34 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); }
   .soundmix-readout { grid-template-columns: 1fr; gap: 8px; }
   .soundmix-value { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 }
+
+
+/* Listening room: a bespoke dark audio-editor figure. */
+.listening-room{background:#172322;color:#f5f4e9;padding:clamp(18px,4vw,48px);margin-top:36px;border-radius:6px;font-family:var(--font)}
+.listening-room p,.listening-room h3{color:inherit}
+.wave-room-head,.wave-track-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.wave-room-head h3{font-family:var(--serif);font-size:clamp(32px,5vw,54px);line-height:1.05;margin:5px 0 15px}
+.wave-eyebrow{font-family:var(--font);font-size:11px;letter-spacing:.13em;font-weight:600;color:#A9C6C0;margin:0!important}
+.wave-status{font-size:10px;letter-spacing:.1em;color:#D8E4DF;border:1px solid #718581;padding:7px 10px;border-radius:3px}
+.wave-explainer{font-size:15px;color:#D6E0DC!important;max-width:700px}
+.wave-controls{display:flex;align-items:center;flex-wrap:wrap;gap:18px;border-block:1px solid #40514F;padding:18px 0;margin:22px 0}
+.wave-age-control{flex:1;min-width:200px}
+.wave-age-control label{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.wave-age-control output{font-weight:600}
+.wave-age-control input{width:100%;accent-color:#8DE2CE;min-height:30px}
+.wave-age-ticks{display:flex;justify-content:space-between;font-size:10px;color:#C5D2CF}
+.wave-controls button,.wave-controls select{min-height:44px;border:1px solid #81938D;border-radius:3px;padding:8px 12px;background:#283B38;color:#F5F4E9;font:inherit;font-size:13px;max-width:100%;cursor:pointer}
+.wave-controls button:hover{background:#3C524D}
+.wave-controls :focus-visible{outline:3px solid #E8D18E;outline-offset:3px}
+.wave-select-label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#C5D2CF}
+.wave-track{border-bottom:1px solid #40514F;padding:20px 0 22px}
+.wave-track h3{font-size:clamp(23px,3vw,32px);margin:3px 0 0;font-family:var(--serif)}
+.wave-sample{font-size:12px;color:#C5D2CF}
+.wave-track>svg{width:100%;height:auto;display:block;margin:15px 0 5px}
+.wave-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:8px}
+.wave-metric{border-top:2px solid var(--wave-color);padding-top:8px;display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}
+.wave-metric span{font-size:12px;color:#E5EDE8}
+.wave-metric strong{font-size:clamp(16px,2.6vw,27px);color:var(--wave-color);font-variant-numeric:tabular-nums;font-weight:500}
+.wave-insight{margin:20px 0 12px!important;padding-left:14px;border-left:3px solid #8DE2CE;font-family:var(--serif);font-size:22px;line-height:1.35}
+.wave-method{font-size:12px;line-height:1.6;color:#C5D2CF!important;margin:0}
+@media(max-width:560px){.wave-controls{gap:12px}.wave-age-control{flex-basis:100%}.wave-metrics{gap:7px}.wave-metric span{font-size:11px}}
