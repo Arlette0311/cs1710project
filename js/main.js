@@ -6,6 +6,9 @@ Promise.all([
     adult_voc_hr: +d.adult_voc_hr,
     child_voc_hr: +d.child_voc_hr,
     talk_quintile: +d.talk_quintile,
+    prop_linguistic: +d.prop_linguistic,
+    prop_vegetative: +d.prop_vegetative,
+    prop_cry: +d.prop_cry,
     ses_code: +d.ses_code,
     typical: d.typical === "True",
     n_recordings_child: +d.n_recordings_child
@@ -26,6 +29,7 @@ Promise.all([
 });
 
 function buildCharts(data, summary) {
+  new SoundMixVis("vis-soundmix", "soundmix-age", "soundmix-age-label", "soundmix-play", "soundmix-readout", data);
   const ageVis = new AgeVis("vis-age", data);
   const scatter = new ScatterVis("vis-hist", "vis-scatter", "sc-readout", "sc-legend", data);
   const echo = new EchoVis("vis-echo", data);
@@ -33,20 +37,20 @@ function buildCharts(data, summary) {
   const same = new SameChildVis("vis-samechild", "samechild-readout", data);
   const bg = new BackgroundVis("vis-background", "bg-note", summary.group_differences);
   new RecapVis("recap", data, summary);
+  new ConstellationVis("vis-constellation", summary.by_age_band);
 
   d3.select("#age-typical").on("change", function () { ageVis.setTypical(this.checked); });
   d3.select("#age-iqr").on("change", function () { ageVis.setIQR(this.checked); });
   d3.select("#sc-typical").on("change", function () { scatter.setTypical(this.checked); });
   scatter.clearButtons();
 
-  // Echo: spacing toggle, quintile shading, hide the "click to enlarge" hint after first use
+  // Echo: spacing toggle, quintile shading
   d3.select("#echo-quint").on("change", function () { echo.setQuint(this.checked); });
   d3.selectAll("[data-echo]").on("click", function () {
     d3.selectAll("[data-echo]").classed("on", false);
     d3.select(this).classed("on", true);
     echo.setMode(this.dataset.echo);
   });
-  echo.onInteract = () => document.getElementById("echo-hint").classList.add("gone");
 
   d3.select("#st-dots").on("change", function () { stair.setDots(this.checked); });
   d3.select("#st-shared").on("change", function () { stair.setShared(this.checked); });

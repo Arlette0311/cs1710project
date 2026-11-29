@@ -62,7 +62,6 @@ const Story = (() => {
       unlocked = true;
       document.body.classList.remove("locked");
       document.querySelectorAll(".locked-link").forEach(a => a.classList.remove("locked-link"));
-      document.getElementById("skip-game").style.display = "none";
       onUnlock.forEach(fn => fn());
       setupReveal();
     }
@@ -98,7 +97,7 @@ const Story = (() => {
   }
 
   return {
-    init(summary) { setupGame(summary); setupNavAndProgress(); if (location.hash && location.hash !== "#hook") unlock(false); },
+    init(summary) { setupGame(summary); setupNavAndProgress(); },
     whenUnlocked(fn) { unlocked ? fn() : onUnlock.push(fn); },
     unlock
   };

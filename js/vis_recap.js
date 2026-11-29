@@ -15,7 +15,7 @@ class RecapVis {
     ];
     const sel = d3.select(this.parent).selectAll(".tile").data(this.tiles).join("div").attr("class", "tile");
     sel.html(t => `<div class="tnum">${t.num}</div><div class="tlab">${t.lab}</div><div class="mini"></div>
-      <a href="${t.go}" style="color:#ffb48f;font-size:13px;font-weight:600;text-decoration:none">Revisit chart ↑</a>`);
+      <a href="${t.go}">Revisit chart ↑</a>`);
     // draw (and animate) when scrolled into view
     const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !this.drawn) { this.drawn = true; this.drawAll(); } }), { threshold: 0.3 });
     obs.observe(this.parent);
@@ -41,13 +41,13 @@ class RecapVis {
     const pts = d3.range(2, 49).map(a => ({ a, v: this.medianAt(a) })).filter(p => p.v != null);
     const x = d3.scaleLinear().domain([2, 48]).range([4, W - 4]);
     const y = d3.scaleLinear().domain([0, 280]).range([H - 16, 4]);
-    const path = svg.append("path").datum(pts).attr("fill", "none").attr("stroke", "#ffb48f").attr("stroke-width", 2.5)
+    const path = svg.append("path").datum(pts).attr("fill", "none").attr("stroke", css("--child")).attr("stroke-width", 2)
       .attr("d", d3.line().curve(d3.curveMonotoneX).x(p => x(p.a)).y(p => y(p.v)));
     const L = path.node().getTotalLength();
     path.attr("stroke-dasharray", L).attr("stroke-dashoffset", L).transition().duration(1400).attr("stroke-dashoffset", 0);
     [[6, "6 mo"], [36, "3 yrs"]].forEach(([a, lab]) => {
-      svg.append("circle").attr("cx", x(a)).attr("cy", y(this.medianAt(a))).attr("r", 4).attr("fill", "#fff");
-      svg.append("text").attr("x", x(a)).attr("y", H - 2).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#9fb0d3").text(lab);
+      svg.append("circle").attr("cx", x(a)).attr("cy", y(this.medianAt(a))).attr("r", 3.5).attr("fill", css("--ink"));
+      svg.append("text").attr("x", x(a)).attr("y", H - 2).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css("--muted")).text(lab);
     });
   }
 
@@ -56,26 +56,26 @@ class RecapVis {
     const b = this.s.by_age_band;
     const x = d3.scaleBand().domain(b.map(d => d.band)).range([0, W]).padding(0.28);
     const y = d3.scaleLinear().domain([0, 0.6]).range([H - 16, 6]);
-    svg.selectAll("rect").data(b).join("rect").attr("x", d => x(d.band)).attr("width", x.bandwidth()).attr("rx", 4)
+    svg.selectAll("rect").data(b).join("rect").attr("x", d => x(d.band)).attr("width", x.bandwidth())
       .attr("y", y(0)).attr("height", 0).attr("fill", d => ageColor(d.band))
       .transition().duration(900).delay((d, i) => i * 150).attr("y", d => y(d.r)).attr("height", d => y(0) - y(d.r));
     svg.selectAll(".v").data(b).join("text").attr("x", d => x(d.band) + x.bandwidth() / 2).attr("y", d => y(d.r) - 4)
-      .attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700).attr("fill", "#fff").text(d => fmt2(d.r));
+      .attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700).attr("fill", css("--ink")).text(d => fmt2(d.r));
     svg.selectAll(".l").data(b).join("text").attr("x", d => x(d.band) + x.bandwidth() / 2).attr("y", H - 2)
-      .attr("text-anchor", "middle").attr("font-size", 10.5).attr("fill", "#9fb0d3").text(d => d.band.replace(" mo", ""));
+      .attr("text-anchor", "middle").attr("font-size", 10.5).attr("fill", css("--muted")).text(d => d.band.replace(" mo", ""));
   }
 
   bgDots(el) {
     const { svg, W, H } = this.frame(el);
     const gd = Object.values(this.s.group_differences).flat();
     const x = d3.scaleLinear().domain([-25, 50]).range([6, W - 6]);
-    svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 4).attr("y2", H - 16).attr("stroke", "#ffb48f").attr("stroke-width", 1.5);
+    svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 4).attr("y2", H - 16).attr("stroke", css("--axis")).attr("stroke-width", 1);
     [["raw", 28, "raw"], ["adj", 62, "fair"]].forEach(([k, yy, lab]) => {
-      svg.append("text").attr("x", 0).attr("y", yy - 12).attr("font-size", 10.5).attr("fill", "#9fb0d3").text(lab);
+      svg.append("text").attr("x", 0).attr("y", yy - 12).attr("font-size", 10.5).attr("fill", css("--muted")).text(lab);
       svg.selectAll(".d" + k).data(gd).join("circle").attr("cy", yy).attr("r", 4.5)
-        .attr("cx", x(0)).attr("fill", k === "raw" ? "#6d82ad" : "#fff").attr("opacity", 0.9)
+        .attr("cx", x(0)).attr("fill", k === "raw" ? css("--axis") : css("--ink")).attr("opacity", 0.9)
         .transition().duration(1000).attr("cx", g => x(g[k]));
     });
-    svg.append("text").attr("x", x(0)).attr("y", H - 2).attr("text-anchor", "middle").attr("font-size", 10.5).attr("fill", "#9fb0d3").text("0 = no difference");
+    svg.append("text").attr("x", x(0)).attr("y", H - 2).attr("text-anchor", "middle").attr("font-size", 10.5).attr("fill", css("--muted")).text("0 = no difference");
   }
 }

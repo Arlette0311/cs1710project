@@ -87,6 +87,7 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
         "rec_h": "rec_hours",
         "ses": "ses_code",
         "CHN_ling_n_prop": "prop_linguistic",
+        "CHN_vfx_n_prop": "prop_vegetative",
         "CHN_cry_n_prop": "prop_cry",
     })
 
@@ -111,9 +112,10 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
 
     keep = ["recording_id", "child_id", "corpus", "region", "age_mo", "age_band", "sex",
             "language_bg", "typical", "ses_code", "mother_ed", "adult_voc_hr", "child_voc_hr",
-            "talk_quintile", "prop_linguistic", "prop_cry", "rec_hours", "n_recordings_child"]
+            "talk_quintile", "prop_linguistic", "prop_vegetative", "prop_cry", "rec_hours",
+            "n_recordings_child"]
     df = df[keep].sort_values(["corpus", "child_id", "age_mo"]).reset_index(drop=True)
-    for c in ["adult_voc_hr", "child_voc_hr", "prop_linguistic", "prop_cry", "rec_hours"]:
+    for c in ["adult_voc_hr", "child_voc_hr", "prop_linguistic", "prop_vegetative", "prop_cry", "rec_hours"]:
         df[c] = df[c].round(2)
     print(f"Cleaned: {n0} raw rows -> {len(df)} recordings, {df.child_id.nunique()} children, "
           f"{df.corpus.nunique()} corpora")
