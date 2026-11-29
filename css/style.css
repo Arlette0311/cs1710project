@@ -305,3 +305,18 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); }
   .soundmix-readout { grid-template-columns: 1fr; gap: 8px; }
   .soundmix-value { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 }
+
+/* Soundprint: editorial figure, with shape-redundant categories. */
+.soundprint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:24px 0}
+.soundprint-grid.soundprint-single{grid-template-columns:minmax(0,560px);justify-content:center}
+.soundprint-panel{min-width:0;border:1px solid #d9d6cd;background:#fff;padding:20px}
+.soundprint-panel h3{margin:0 0 3px;font-size:clamp(22px,3vw,30px)}
+.soundprint-sub,.soundprint-n{font-family:var(--font);font-size:13px;color:#49464b;margin:0 0 6px}
+.soundprint-panel>svg{width:100%;height:auto;display:block;margin:8px 0}
+.soundprint-stats{display:grid;gap:8px;border-top:1px solid #d9d6cd;padding-top:12px}
+.soundprint-stat{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:8px;font-family:var(--font);font-size:14px;color:#16161a}
+.soundprint-stat svg{width:20px;height:20px}
+.soundprint-stat strong{font-variant-numeric:tabular-nums}
+.soundprint-readout{font-size:16px;border-left:3px solid #783E78;padding:10px 16px;background:#f4eff4;color:#262229}
+#soundprint-mode{max-width:100%;padding:8px;border:1px solid #746e70;background:#fff;color:#16161a}
+@media(max-width:680px){.soundprint-grid{grid-template-columns:1fr;gap:12px}.soundprint-panel{padding:14px}}
