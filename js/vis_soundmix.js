@@ -50,11 +50,11 @@ class SoundMixVis {
       if(!group.mix){panel.append("p").text("No valid recordings.");return;}
       const m=group.mix;
       head.append("span").attr("class","wave-sample").text(m.n+" recordings · "+m.children+" children");
-      const svg=panel.append("svg").attr("viewBox","0 0 900 160").attr("role","img")
+      const svg=panel.append("svg").attr("viewBox","0 0 460 150").attr("role","img")
         .attr("aria-label",group.title+": "+this.categories.map((c,k)=>c.label+" "+d3.format(".1%")(m.shares[k])).join(", "));
-      const x=d3.scaleLinear().domain([0,1]).range([14,886]), mid=70;
-      svg.selectAll("line.wave-gridline").data(d3.range(0,1.01,.25)).join("line").attr("x1",x).attr("x2",x).attr("y1",8).attr("y2",132).attr("stroke","var(--grid)").attr("stroke-dasharray","2 5");
-      svg.append("line").attr("x1",14).attr("x2",886).attr("y1",mid).attr("y2",mid).attr("stroke","var(--axis)");
+      const x=d3.scaleLinear().domain([0,1]).range([14,446]), mid=64;
+      svg.selectAll("line.wave-gridline").data(d3.range(0,1.01,.25)).join("line").attr("x1",x).attr("x2",x).attr("y1",8).attr("y2",122).attr("stroke","var(--grid)").attr("stroke-dasharray","2 5");
+      svg.append("line").attr("x1",14).attr("x2",446).attr("y1",mid).attr("y2",mid).attr("stroke","var(--axis)");
       // Same fixed, deterministic amplitude profile for every group.
       // Only category boundaries vary with measured shares.
       const amp=t=>4+52*(.18+.82*Math.pow(Math.abs(Math.sin(t*19.4+0.7)),.85))*(.35+.65*Math.abs(Math.sin(t*83.1+1.1)))*(.62+.38*Math.abs(Math.cos(t*211.7)));
@@ -72,7 +72,7 @@ class SoundMixVis {
         if(k>0)svg.append("line").attr("x1",x(start)).attr("x2",x(start)).attr("y1",6).attr("y2",132).attr("stroke","var(--ink)").attr("stroke-width",1.5);
         start=end;
       });
-      svg.selectAll("text.wave-tick").data([0,.25,.5,.75,1]).join("text").attr("x",x).attr("y",151).attr("text-anchor",d=>d===0?"start":d===1?"end":"middle").attr("fill","var(--ink-2)").attr("font-size",12).text(d3.format(".0%"));
+      svg.selectAll("text.wave-tick").data([0,.25,.5,.75,1]).join("text").attr("x",x).attr("y",140).attr("text-anchor",d=>d===0?"start":d===1?"end":"middle").attr("fill","var(--ink-2)").attr("font-size",12).text(d3.format(".0%"));
       const metrics=panel.append("div").attr("class","wave-metrics");
       this.categories.forEach((cat,k)=>{
         const item=metrics.append("div").attr("class","wave-metric").style("--wave-color",cat.color);
